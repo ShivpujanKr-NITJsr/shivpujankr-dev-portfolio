@@ -145,7 +145,7 @@ export default function ProjectsSection({ externalQuery = '' }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by tech or title..."
-              className="w-full pl-9 pr-8 py-2 rounded-xl text-sm bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-500"
+              className="w-full pl-9 pr-8 py-2 rounded-xl text-sm bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-500 shadow-sm shadow-slate-900/[0.03] dark:shadow-none"
             />
             {query && (
               <button
@@ -172,7 +172,7 @@ export default function ProjectsSection({ externalQuery = '' }) {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   active
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
-                    : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-violet-400/50'
+                    : 'bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/10 hover:border-violet-400/70'
                 }`}
               >
                 {cat}

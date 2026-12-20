@@ -164,7 +164,7 @@ export default function AchievementsContact({ onNotify }) {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 min-w-0">
+                  <div className="flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 min-w-0">
                     <a
                       href={`mailto:${PROFILE.email}`}
                       className="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 min-w-0 flex-1 hover:text-violet-600 dark:hover:text-violet-300"
@@ -193,7 +193,7 @@ export default function AchievementsContact({ onNotify }) {
 
                   <a
                     href={`tel:${PROFILE.phone.replace(/[^+\d]/g, '')}`}
-                    className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm font-medium text-slate-800 dark:text-slate-100 hover:border-violet-400 transition-colors"
+                    className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-sm font-medium text-slate-800 dark:text-slate-100 hover:border-violet-400 transition-colors"
                   >
                     <Phone className="w-4 h-4 text-cyan-500" />
                     {PROFILE.phone}
@@ -265,7 +265,7 @@ export default function AchievementsContact({ onNotify }) {
                         setFormState((s) => ({ ...s, name: e.target.value }))
                       }
                       placeholder="Recruiter / Hiring Manager"
-                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:border-violet-500"
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-50/70 dark:bg-black/30 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white focus:bg-white focus:outline-none focus:border-violet-500"
                     />
                   </div>
                   <div>
@@ -284,7 +284,7 @@ export default function AchievementsContact({ onNotify }) {
                         setFormState((s) => ({ ...s, email: e.target.value }))
                       }
                       placeholder="name@company.com"
-                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:border-violet-500"
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-50/70 dark:bg-black/30 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white focus:bg-white focus:outline-none focus:border-violet-500"
                     />
                   </div>
                 </div>
@@ -305,7 +305,7 @@ export default function AchievementsContact({ onNotify }) {
                       setFormState((s) => ({ ...s, message: e.target.value }))
                     }
                     placeholder="Tell me about the role, project, or opportunity..."
-                    className="w-full px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-black/30 border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:border-violet-500 resize-none"
+                    className="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-50/70 dark:bg-black/30 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white focus:bg-white focus:outline-none focus:border-violet-500 resize-none"
                   />
                 </div>
 

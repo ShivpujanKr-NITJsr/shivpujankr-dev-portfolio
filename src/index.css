@@ -48,7 +48,7 @@
 }
 
 .glass-panel {
-  @apply bg-white/80 dark:bg-panel/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10;
+  @apply bg-white border border-slate-300/90 shadow-sm shadow-slate-900/[0.06] dark:bg-panel/75 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-none;
 }
 
 .custom-scrollbar::-webkit-scrollbar {

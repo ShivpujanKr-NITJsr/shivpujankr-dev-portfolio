@@ -71,7 +71,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-300">
+    <div className="min-h-screen bg-slate-100/90 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-300">
       <Navbar
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode((d) => !d)}

@@ -34,7 +34,7 @@ export default function SkillsSection() {
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                     active
                       ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20'
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-violet-400/50'
+                      : 'bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/10 hover:border-violet-400/70'
                   }`}
                 >
                   {cat}
