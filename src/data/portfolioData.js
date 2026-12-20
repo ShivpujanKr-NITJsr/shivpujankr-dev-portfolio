@@ -12,7 +12,6 @@ export const PROFILE = {
   location: 'Mohali, Chandigarh • Jharkhand, India',
   email: 'spnk6204783696@gmail.com',
   phone: '+91-6204783696',
-  web3FormsAccessKey: '6665e34b-dde7-4f08-9dbc-e9eb988bdb30',
   availability: 'Open to impactful backend, full-stack & Golang roles',
   summary:
     'I am a Software Engineer with experience building scalable backend systems, full-stack applications, and distributed software solutions. My expertise spans Golang, MERN Stack, Java/Spring Boot, NestJS, React Native, and Hyperledger Fabric — focused on clean architecture, reliability, and high performance.',

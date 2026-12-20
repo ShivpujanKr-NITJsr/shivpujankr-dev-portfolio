@@ -44,19 +44,17 @@ export default function AchievementsContact({ onNotify }) {
     setStatus({ type: '', text: '' });
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          access_key: PROFILE.web3FormsAccessKey,
-          subject: `Portfolio Inquiry from ${formState.name}`,
-          from_name: 'Shivpujan Portfolio',
           name: formState.name.trim(),
           email: formState.email.trim(),
           message: formState.message.trim(),
+          botcheck: formState.botcheck,
         }),
       });
 
