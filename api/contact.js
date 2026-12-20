@@ -1,5 +1,14 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') {
     return req.body;
@@ -25,11 +34,18 @@ async function readJsonBody(req) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    return res.status(405).json({ success: false, message: 'Method not allowed.' });
+    return res
+      .status(405)
+      .json({ success: false, message: 'Method not allowed.' });
   }
 
-  const accessKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim();
-  if (!accessKey) {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const toEmail = (process.env.CONTACT_TO_EMAIL || '').trim();
+  const fromEmail = (
+    process.env.CONTACT_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'
+  ).trim();
+
+  if (!apiKey || !toEmail) {
     return res.status(503).json({
       success: false,
       message: 'Contact service is not configured yet. Please email directly.',
@@ -59,31 +75,46 @@ export default async function handler(req, res) {
       });
     }
 
-    const response = await fetch('https://api.web3forms.com/submit', {
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message).replace(/\r?\n/g, '<br />');
+
+    const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        Accept: 'application/json',
       },
       body: JSON.stringify({
-        access_key: accessKey,
+        from: fromEmail,
+        to: [toEmail],
+        reply_to: email,
         subject: `Portfolio Inquiry from ${name}`,
-        from_name: 'Shivpujan Portfolio',
-        name,
-        email,
-        message,
+        text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+        html: `
+          <div style="font-family:Inter,Arial,sans-serif;line-height:1.6;color:#0f172a">
+            <h2 style="margin:0 0 12px">New Portfolio Message</h2>
+            <p style="margin:0 0 6px"><strong>Name:</strong> ${safeName}</p>
+            <p style="margin:0 0 16px"><strong>Email:</strong> ${safeEmail}</p>
+            <div style="padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px">
+              ${safeMessage}
+            </div>
+          </div>
+        `,
       }),
     });
 
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.success) {
+    if (!response.ok) {
+      console.error('Resend API error:', response.status, data);
       return res.status(response.status >= 400 ? response.status : 502).json({
         success: false,
-        message: data.message || 'Could not send message. Please try again.',
+        message:
+          data.message || 'Could not send message right now. Please try again.',
       });
     }
 
-    return res.status(200).json({ success: true });
+    return res.status(200).json({ success: true, id: data.id || null });
   } catch (err) {
     console.error('POST /api/contact error:', err);
     return res.status(500).json({
