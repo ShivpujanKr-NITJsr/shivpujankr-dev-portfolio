@@ -6,6 +6,7 @@ import {
   Github,
   Heart,
   Linkedin,
+  Loader2,
   Mail,
   Package,
   Phone,
@@ -15,10 +16,13 @@ import { ACHIEVEMENTS, PROFILE } from '../data/portfolioData';
 
 export default function AchievementsContact({ onNotify }) {
   const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState({ type: '', text: '' });
   const [formState, setFormState] = useState({
     name: '',
     email: '',
     message: '',
+    botcheck: '',
   });
 
   const handleCopyEmail = async () => {
@@ -32,17 +36,50 @@ export default function AchievementsContact({ onNotify }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${formState.name || 'Visitor'}`
-    );
-    const body = encodeURIComponent(
-      `Hi Shivpujan,\n\n${formState.message}\n\n— ${formState.name}\n${formState.email}`
-    );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    onNotify?.('Opening your email client with the message pre-filled!');
-    setFormState({ name: '', email: '', message: '' });
+    if (formState.botcheck) return; // Honeypot spam check
+
+    setSending(true);
+    setStatus({ type: '', text: '' });
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: PROFILE.web3FormsAccessKey,
+          subject: `Portfolio Inquiry from ${formState.name}`,
+          from_name: 'Shivpujan Portfolio',
+          name: formState.name.trim(),
+          email: formState.email.trim(),
+          message: formState.message.trim(),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
+        const msg = 'Message sent successfully! I will get back to you soon.';
+        setStatus({ type: 'success', text: msg });
+        onNotify?.('Message sent!');
+        setFormState({ name: '', email: '', message: '', botcheck: '' });
+      } else {
+        const msg =
+          data.message ||
+          `Could not send right now. Please try again or email ${PROFILE.email}.`;
+        setStatus({ type: 'error', text: msg });
+        onNotify?.('Failed to send message');
+      }
+    } catch (_err) {
+      const msg = `Network error. Please try again or email ${PROFILE.email}.`;
+      setStatus({ type: 'error', text: msg });
+      onNotify?.('Network error');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -198,6 +235,21 @@ export default function AchievementsContact({ onNotify }) {
 
               {/* Form */}
               <form onSubmit={handleSubmit} className="lg:col-span-7 min-w-0 space-y-4">
+                {/* Honeypot anti-spam field */}
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  checked={Boolean(formState.botcheck)}
+                  onChange={(e) =>
+                    setFormState((s) => ({
+                      ...s,
+                      botcheck: e.target.checked ? '1' : '',
+                    }))
+                  }
+                  className="hidden"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label
@@ -259,12 +311,35 @@ export default function AchievementsContact({ onNotify }) {
                   />
                 </div>
 
+                {status.text && (
+                  <div
+                    role="status"
+                    className={`px-4 py-3 rounded-xl text-xs sm:text-sm font-medium border ${
+                      status.type === 'success'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                    }`}
+                  >
+                    {status.text}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5"
+                  disabled={sending}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                 >
-                  <Send className="w-4 h-4" />
-                  Send Message
+                  {sending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      Send Message
+                    </>
+                  )}
                 </button>
               </form>
             </div>
