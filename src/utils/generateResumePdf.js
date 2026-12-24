@@ -31,6 +31,23 @@ function pdfSafe(text) {
     .trim();
 }
 
+function formatExperienceForTrack(exp, track) {
+  if (!track || track.id !== 'golang') return exp;
+  if (exp.id !== 'gbtech' && !String(exp.company || '').toLowerCase().includes('gbtech')) {
+    return exp;
+  }
+  return {
+    ...exp,
+    role: 'Full Stack Developer',
+    highlights: (exp.highlights || []).map((h) => ({
+      ...h,
+      project: String(h.project || '')
+        .replace(/\s*[—-]\s*TypeScript,\s*NestJS/i, '')
+        .replace(/\s*\(TypeScript\)/i, ''),
+    })),
+  };
+}
+
 function matchesTrack(item, track) {
   if (!track || track.id === 'all') return true;
   if (Array.isArray(item.tracks) && item.tracks.length > 0) {
@@ -72,8 +89,9 @@ export async function downloadResumePdf({
   const visibleExp = (experience || []).filter((e) => e.visible !== false);
   const matchedExp = visibleExp.filter((e) => matchesTrack(e, effectiveTrack));
   const filteredExperience = (matchedExp.length ? matchedExp : visibleExp).map(
-    (exp) =>
-      effectiveTrack.id === 'all'
+    (rawExp) => {
+      const exp = formatExperienceForTrack(rawExp, effectiveTrack);
+      return effectiveTrack.id === 'all'
         ? exp
         : {
             ...exp,
@@ -82,7 +100,8 @@ export async function downloadResumePdf({
                 scoreItemRelevance(b, effectiveTrack) -
                 scoreItemRelevance(a, effectiveTrack)
             ),
-          }
+          };
+    }
   );
 
   const visibleProj = (projects || []).filter((p) => p.visible !== false);

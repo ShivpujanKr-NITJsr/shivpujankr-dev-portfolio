@@ -15,6 +15,23 @@ import {
   normalizeUrl,
 } from '../utils/generateResumePdf';
 
+export function formatExperienceForTrack(exp, track) {
+  if (!track || track.id !== 'golang') return exp;
+  if (exp.id !== 'gbtech' && !String(exp.company || '').toLowerCase().includes('gbtech')) {
+    return exp;
+  }
+  return {
+    ...exp,
+    role: 'Full Stack Developer',
+    highlights: (exp.highlights || []).map((h) => ({
+      ...h,
+      project: String(h.project || '')
+        .replace(/\s*[—-]\s*TypeScript,\s*NestJS/i, '')
+        .replace(/\s*\(TypeScript\)/i, ''),
+    })),
+  };
+}
+
 export function matchesTrack(item, track) {
   if (!track || track.id === 'all') return true;
   if (Array.isArray(item.tracks) && item.tracks.length > 0) {
@@ -53,7 +70,8 @@ export function ResumeDocument({
     const visibleExp = (experience || []).filter((e) => e.visible !== false);
     const matched = visibleExp.filter((exp) => matchesTrack(exp, effectiveTrack));
     const list = matched.length > 0 ? matched : visibleExp;
-    return list.map((exp) => {
+    return list.map((rawExp) => {
+      const exp = formatExperienceForTrack(rawExp, effectiveTrack);
       if (effectiveTrack.id === 'all') return exp;
       const scoredHighlights = [...(exp.highlights || [])].sort(
         (a, b) =>
