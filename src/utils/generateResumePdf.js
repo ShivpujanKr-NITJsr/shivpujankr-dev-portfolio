@@ -173,17 +173,17 @@ export async function downloadResumePdf({
   };
 
   const drawSectionTitle = (title) => {
-    ensureSpace(12);
-    y += 3.5;
+    ensureSpace(11);
+    y += 2.6;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
+    doc.setFontSize(9.2);
     doc.setTextColor(15, 23, 42);
     doc.text(pdfSafe(title).toUpperCase(), marginX, y);
-    y += 1.4;
+    y += 1.2;
     doc.setDrawColor(100, 116, 139);
-    doc.setLineWidth(0.35);
+    doc.setLineWidth(0.32);
     doc.line(marginX, y, pageW - marginX, y);
-    y += 4;
+    y += 3.4;
   };
 
   const drawWrappedText = (text, x, width, lineH = 3.8, fontSize = 8.4, color = [30, 41, 59], style = 'normal') => {
@@ -224,11 +224,11 @@ export async function downloadResumePdf({
     }
   };
 
-  // ===== HEADER =====
+  // ===== HEADER (name left, 3 contact lines right, full-width headline cleanly below both) =====
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(19);
+  doc.setFontSize(19.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(pdfSafe(profile.name), marginX, y + 4);
+  doc.text(pdfSafe(profile.name), marginX, y + 5.2);
 
   // Right-aligned clickable contact lines
   const linkedinShort = String(profile.socials.linkedin || '')
@@ -245,8 +245,8 @@ export async function downloadResumePdf({
     ],
     true,
     marginX,
-    y + 0.5,
-    7.8
+    y + 0.2,
+    7.6
   );
   drawInlineLinksRow(
     [
@@ -255,8 +255,8 @@ export async function downloadResumePdf({
     ],
     true,
     marginX,
-    y + 4.3,
-    7.6
+    y + 3.8,
+    7.4
   );
   drawInlineLinksRow(
     [
@@ -268,25 +268,26 @@ export async function downloadResumePdf({
     ],
     true,
     marginX,
-    y + 8.1,
-    7.6
+    y + 7.4,
+    7.4
   );
 
-  y += 9;
+  // Advance cleanly past both Name and all 3 contact lines before drawing headline
+  y += 12.2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.2);
   doc.setTextColor(51, 65, 85);
   const headlineLines = doc.splitTextToSize(pdfSafe(effectiveHeadline), contentW);
   headlineLines.forEach((line) => {
     doc.text(line, marginX, y);
-    y += 3.6;
+    y += 3.5;
   });
 
-  y += 0.8;
+  y += 0.6;
   doc.setDrawColor(15, 23, 42);
   doc.setLineWidth(0.6);
   doc.line(marginX, y, pageW - marginX, y);
-  y += 2;
+  y += 1.6;
 
   // ===== SUMMARY =====
   drawSectionTitle('Summary');
@@ -351,20 +352,20 @@ export async function downloadResumePdf({
         doc.setFontSize(8.1);
         doc.setTextColor(30, 41, 59);
         const bulletLines = doc.splitTextToSize(pdfSafe(pt), contentW - 5);
-        ensureSpace(bulletLines.length * 3.5 + 0.5);
+        ensureSpace(bulletLines.length * 3.25 + 0.4);
         doc.text('-', marginX + 1.5, y);
         bulletLines.forEach((ln, idx) => {
-          doc.text(ln, marginX + 4.5, y + idx * 3.5);
+          doc.text(ln, marginX + 4.5, y + idx * 3.25);
         });
-        y += bulletLines.length * 3.5 + 0.5;
+        y += bulletLines.length * 3.25 + 0.4;
       }
-      y += 0.6;
+      y += 0.4;
     }
 
     if (exp.subtleNote) {
-      drawWrappedText(exp.subtleNote, marginX, contentW, 3.3, 7.5, [71, 85, 105], 'italic');
+      drawWrappedText(exp.subtleNote, marginX, contentW, 3.2, 7.5, [71, 85, 105], 'italic');
     }
-    y += 2;
+    y += 1.5;
   }
 
   // ===== PROJECTS =====
@@ -400,19 +401,19 @@ export async function downloadResumePdf({
     }
     y += 3.6;
 
-    drawWrappedText(proj.shortDesc, marginX, contentW, 3.5, 8.1, [30, 41, 59]);
+    drawWrappedText(proj.shortDesc, marginX, contentW, 3.3, 8, [30, 41, 59]);
     if (proj.tags?.length) {
       drawWrappedText(
         `Tech: ${proj.tags.join(', ')}`,
         marginX,
         contentW,
-        3.4,
-        7.6,
+        3.2,
+        7.5,
         [71, 85, 105],
         'italic'
       );
     }
-    y += 1.6;
+    y += 1.2;
   }
 
   // Common resume places Skills after Projects
