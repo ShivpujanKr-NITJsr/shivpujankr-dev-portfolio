@@ -12,7 +12,7 @@
   },
   "resumeOverrides": {
     "golang": {
-      "headline": "Golang & Backend Engineer | Distributed Systems | REST APIs |",
+      "headline": "",
       "summary": ""
     }
   },
@@ -570,5 +570,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-24T15:39:07.270Z"
+  "updatedAt": "2026-12-24T15:39:17.359Z"
 }
