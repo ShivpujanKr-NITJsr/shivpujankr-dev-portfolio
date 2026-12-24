@@ -8,8 +8,11 @@ import ProjectsSection from './components/ProjectsSection';
 import AchievementsContact from './components/AchievementsContact';
 import CommandPalette from './components/CommandPalette';
 import ResumeModal from './components/ResumeModal';
+import AdminPage from './components/AdminPage';
+import { PortfolioDataProvider } from './context/PortfolioDataContext';
 
-export default function App() {
+function AppShell() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
   const [darkMode, setDarkMode] = useState(() => {
     try {
       const saved = localStorage.getItem('sk-v2-theme');
@@ -25,6 +28,18 @@ export default function App() {
   const [githubStats, setGithubStats] = useState(null);
 
   useEffect(() => {
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigate = (path) => {
+    window.history.pushState({}, '', path);
+    setPathname(path);
+    window.scrollTo({ top: 0 });
+  };
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
     try {
       localStorage.setItem('sk-v2-theme', darkMode ? 'dark' : 'light');
@@ -34,6 +49,7 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
+    if (pathname.startsWith('/admin')) return;
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -45,7 +61,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     fetch('https://api.github.com/users/ShivpujanKr-NITJsr')
@@ -58,9 +74,7 @@ export default function App() {
           });
         }
       })
-      .catch(() => {
-        // graceful offline fallback
-      });
+      .catch(() => {});
   }, []);
 
   const notify = (msg) => {
@@ -69,6 +83,10 @@ export default function App() {
       setToast((curr) => (curr === msg ? '' : curr));
     }, 2800);
   };
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return <AdminPage onNavigateHome={() => navigate('/')} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-100/90 text-slate-900 dark:bg-obsidian dark:text-slate-100 transition-colors duration-300">
@@ -115,5 +133,13 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <PortfolioDataProvider>
+      <AppShell />
+    </PortfolioDataProvider>
   );
 }

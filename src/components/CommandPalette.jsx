@@ -11,7 +11,7 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
-import { PROFILE, PROJECTS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function CommandPalette({
   open,
@@ -22,6 +22,7 @@ export default function CommandPalette({
   onSelectProjectSearch,
   onNotify,
 }) {
+  const { profile: PROFILE, projects: PROJECTS } = usePortfolioData();
   const [query, setQuery] = useState('');
 
   useEffect(() => {

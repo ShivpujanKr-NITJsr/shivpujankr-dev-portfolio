@@ -40,6 +40,59 @@ export const PROFILE = {
   ],
 };
 
+export const FOCUS_TRACKS = [
+  {
+    id: 'all',
+    label: 'Full Stack (All)',
+    fileSuffix: 'FullStack',
+    headline: 'Software Engineer | Golang • MERN Stack • Java & Spring Boot • Hyperledger Fabric',
+    summary:
+      'Software Engineer with 3+ years of experience building scalable backend systems, full-stack web & mobile applications, and distributed software solutions across Golang, MERN Stack, TypeScript/NestJS, Java/Spring Boot, and Hyperledger Fabric.',
+    skillOrder: ['Languages', 'Backend', 'Frontend', 'Blockchain', 'Databases', 'DevOps & Cloud', 'CS Core'],
+    keywords: [],
+  },
+  {
+    id: 'golang',
+    label: 'Golang Developer',
+    fileSuffix: 'Golang',
+    headline: 'Golang & Backend Engineer | Distributed Systems • REST APIs • Hyperledger Fabric',
+    summary:
+      'Backend-focused Software Engineer specializing in Golang, concurrent RESTful APIs, microservices, and enterprise distributed systems with Hyperledger Fabric (Go Chaincode, Fabric Gateway). Experienced across PostgreSQL, MySQL, CouchDB, Redis/KeyDB, Docker, AWS, and production web integrations.',
+    skillOrder: ['Languages', 'Backend', 'Blockchain', 'Databases', 'DevOps & Cloud', 'CS Core', 'Frontend'],
+    keywords: ['go', 'golang', 'gin', 'chaincode', 'fabric', 'rest', 'api', 'backend', 'microservices', 'couchdb', 'redis', 'keydb', 'postgres', 'docker', 'aws'],
+  },
+  {
+    id: 'mern',
+    label: 'MERN Stack',
+    fileSuffix: 'MERN',
+    headline: 'MERN & Full Stack Developer | TypeScript • React • Next.js • Node.js • NestJS',
+    summary:
+      'Full Stack Software Engineer with 3+ years of production experience delivering end-to-end web and mobile applications using React.js, Next.js, React Native, TypeScript, Node.js, Express.js, NestJS, MongoDB, PostgreSQL, and MySQL with AWS & CI/CD.',
+    skillOrder: ['Frontend', 'Backend', 'Languages', 'Databases', 'DevOps & Cloud', 'CS Core', 'Blockchain'],
+    keywords: ['mern', 'react', 'next', 'node', 'express', 'nest', 'typescript', 'javascript', 'mongo', 'redux', 'websocket', 'tailwind', 'razorpay', 'vite', 'npm'],
+  },
+  {
+    id: 'java',
+    label: 'Java & Spring Boot',
+    fileSuffix: 'Java',
+    headline: 'Java Backend Engineer | Spring Boot • Hibernate • REST APIs • SQL • Android',
+    summary:
+      'Software Engineer with strong server-side Java experience in Spring Boot, Spring Data JPA, Hibernate, Servlets, JSP, and Android development — backed by 900+ DSA problems solved, 5-Star HackerRank SQL, relational database optimization (MySQL, PostgreSQL), and scalable microservices architecture.',
+    skillOrder: ['Languages', 'Backend', 'Databases', 'CS Core', 'DevOps & Cloud', 'Frontend', 'Blockchain'],
+    keywords: ['java', 'spring', 'hibernate', 'jpa', 'servlet', 'jsp', 'android', 'mysql', 'postgresql', 'sql', 'rest', 'backend', 'microservices', 'dsa', 'postman'],
+  },
+  {
+    id: 'blockchain',
+    label: 'Blockchain / HLF',
+    fileSuffix: 'Blockchain',
+    headline: 'Blockchain & Golang Engineer | Hyperledger Fabric • Go Chaincode • Fabric Gateway',
+    summary:
+      'Software Engineer focused on enterprise permissioned blockchain solutions using Hyperledger Fabric, Go Chaincode, Fabric Gateway, CouchDB, and RESTful backend services. Hands-on building multi-organization land registry networks with RBAC, React.js frontends, and verifiable audit trails.',
+    skillOrder: ['Blockchain', 'Languages', 'Backend', 'Databases', 'DevOps & Cloud', 'Frontend', 'CS Core'],
+    keywords: ['hyperledger', 'fabric', 'chaincode', 'blockchain', 'ledger', 'couchdb', 'gateway', 'go', 'golang', 'smart contract', 'rbac', 'rest'],
+  },
+];
+
 export const EXPERIENCE = [
   {
     id: 'anventolabs',
@@ -49,6 +102,8 @@ export const EXPERIENCE = [
     location: 'Mohali, Chandigarh, India',
     type: 'Full-time',
     current: true,
+    visible: true,
+    tracks: ['golang', 'mern', 'blockchain', 'java'],
     summary:
       'Building production full-stack applications and backend integrations for GameLiftMedia — AdOps.',
     highlights: [
@@ -74,6 +129,8 @@ export const EXPERIENCE = [
     location: 'Kolkata, India',
     type: 'Full-time',
     current: false,
+    visible: true,
+    tracks: ['mern', 'golang', 'java'],
     summary:
       'Delivered scalable web portals and cross-platform healthcare mobile apps using TypeScript, NestJS, React, and React Native.',
     highlights: [
@@ -116,6 +173,8 @@ export const EXPERIENCE = [
     location: 'Kolkata, India',
     type: 'Training & Build',
     current: false,
+    visible: true,
+    tracks: ['mern', 'java'],
     summary:
       'Built production-style full-stack apps with real-time messaging, cloud deployments, CI/CD, and payment integrations.',
     highlights: [
@@ -145,6 +204,8 @@ export const EXPERIENCE = [
     location: 'Remote, India',
     type: 'Freelance',
     current: true,
+    visible: true,
+    tracks: ['golang', 'mern', 'java', 'blockchain'],
     summary:
       'Partnering with clients to architect backends, optimize databases, automate deployments, and solve production issues.',
     highlights: [
@@ -168,6 +229,8 @@ export const EXPERIENCE = [
     location: 'India',
     type: 'Engineering',
     current: false,
+    visible: true,
+    tracks: ['java'],
     summary:
       'Gained hands-on field engineering experience while simultaneously solving ~900–1000 DSA problems and transitioning into software engineering.',
     highlights: [
@@ -275,6 +338,8 @@ export const PROJECTS = [
     id: 'land-registry-hlf',
     title: 'Land Registry — Hyperledger Fabric',
     category: 'Blockchain & Go',
+    tracks: ['golang', 'blockchain', 'mern'],
+    visible: true,
     featured: true,
     mediaType: 'video',
     videoSrc: '/media/land-registry-demo.mp4',
@@ -302,6 +367,8 @@ export const PROJECTS = [
     id: 'yojan-router',
     title: 'Yojan — CLI + Vite Router Plugin',
     category: 'Tools & npm',
+    tracks: ['mern'],
+    visible: true,
     featured: true,
     mediaType: 'image',
     imageSrc: '',
@@ -332,6 +399,8 @@ export const PROJECTS = [
     id: 'smart-notes-ai',
     title: 'Smart Notes AI Dashboard',
     category: 'Full Stack',
+    tracks: ['mern'],
+    visible: true,
     featured: true,
     mediaType: 'image',
     imageSrc: '',
@@ -362,6 +431,8 @@ export const PROJECTS = [
     id: 'next-ts-project',
     title: 'Next-Ts Marketing Web App',
     category: 'Full Stack',
+    tracks: ['mern'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '',
@@ -391,6 +462,8 @@ export const PROJECTS = [
     id: 'notes-you-make',
     title: 'Notes You Make — Android App',
     category: 'Mobile & Java',
+    tracks: ['java'],
+    visible: true,
     featured: true,
     mediaType: 'image',
     imageSrc: '/media/nymss.png',
@@ -416,6 +489,8 @@ export const PROJECTS = [
     id: 'group-chat-app',
     title: 'Real-Time Group Chat App',
     category: 'Full Stack',
+    tracks: ['mern', 'golang', 'java'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '/media/groupchatss.png',
@@ -441,6 +516,8 @@ export const PROJECTS = [
     id: 'expense-tracker',
     title: 'Expense Tracker App (NoSQL)',
     category: 'Full Stack',
+    tracks: ['mern'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '/media/expensetrackerss.png',
@@ -465,6 +542,8 @@ export const PROJECTS = [
     id: 'golang-students-api',
     title: 'Golang Students REST API',
     category: 'Blockchain & Go',
+    tracks: ['golang', 'blockchain'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '',
@@ -489,6 +568,8 @@ export const PROJECTS = [
     id: 'shirt-shop-react',
     title: 'Shirt Shop Order App',
     category: 'Full Stack',
+    tracks: ['mern'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '/media/reacttshirtss.png',
@@ -513,6 +594,8 @@ export const PROJECTS = [
     id: 'spring-boot-rest-api',
     title: 'Spring Boot JPA REST API',
     category: 'Mobile & Java',
+    tracks: ['java'],
+    visible: true,
     featured: false,
     mediaType: 'image',
     imageSrc: '/media/springapiss.png',

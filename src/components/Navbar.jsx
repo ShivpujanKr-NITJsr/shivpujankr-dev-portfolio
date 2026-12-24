@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, Moon, Search, Sun, X, FileText } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 const NAV_ITEMS = [
   { id: 'about', label: 'About' },
@@ -17,6 +17,7 @@ export default function Navbar({
   onOpenCommand,
   onOpenResume,
 }) {
+  const { profile: PROFILE } = usePortfolioData();
   const [activeId, setActiveId] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);

@@ -8,10 +8,12 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react';
-import { EDUCATION, EXPERIENCE, PROFILE } from '../data/portfolioData';
+import { EDUCATION } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function AboutExperience() {
-  const [expandedId, setExpandedId] = useState(EXPERIENCE[0].id);
+  const { profile: PROFILE, experience: EXPERIENCE } = usePortfolioData();
+  const [expandedId, setExpandedId] = useState(EXPERIENCE[0]?.id || null);
 
   return (
     <>

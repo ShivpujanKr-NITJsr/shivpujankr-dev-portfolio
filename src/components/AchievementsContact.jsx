@@ -12,9 +12,11 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { ACHIEVEMENTS, PROFILE } from '../data/portfolioData';
+import { ACHIEVEMENTS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function AchievementsContact({ onNotify }) {
+  const { profile: PROFILE } = usePortfolioData();
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });

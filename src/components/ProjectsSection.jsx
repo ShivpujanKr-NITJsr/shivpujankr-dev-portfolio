@@ -11,7 +11,12 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
+import { PROJECT_CATEGORIES } from '../data/portfolioData';
+import {
+  resolveProjectImage,
+  resolveProjectVideo,
+  usePortfolioData,
+} from '../context/PortfolioDataContext';
 
 const CATEGORY_GRADIENTS = {
   'Blockchain & Go': 'from-violet-600/30 via-indigo-600/20 to-cyan-500/25',
@@ -89,6 +94,7 @@ function renderLinkButton(link, compact = false) {
 }
 
 export default function ProjectsSection({ externalQuery = '' }) {
+  const { projects: PROJECTS } = usePortfolioData();
   const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState(null);
@@ -188,7 +194,9 @@ export default function ProjectsSection({ externalQuery = '' }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filtered.map((project) => {
-              const isVideo = project.mediaType === 'video' && project.videoSrc;
+              const videoSrc = resolveProjectVideo(project);
+              const imageSrc = resolveProjectImage(project);
+              const isVideo = project.mediaType === 'video' && Boolean(videoSrc);
               const gradient =
                 CATEGORY_GRADIENTS[project.category] ||
                 'from-violet-600/25 to-cyan-500/25';
@@ -208,7 +216,7 @@ export default function ProjectsSection({ externalQuery = '' }) {
                     {isVideo ? (
                       <>
                         <video
-                          src={project.videoSrc}
+                          src={videoSrc}
                           autoPlay
                           loop
                           muted
@@ -227,9 +235,9 @@ export default function ProjectsSection({ externalQuery = '' }) {
                           Watch Full Demo
                         </button>
                       </>
-                    ) : project.imageSrc ? (
+                    ) : imageSrc ? (
                       <img
-                        src={project.imageSrc}
+                        src={imageSrc}
                         alt={project.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -336,10 +344,10 @@ export default function ProjectsSection({ externalQuery = '' }) {
 
               <div className="p-4 sm:p-6 space-y-5">
                 {selectedProject.mediaType === 'video' &&
-                selectedProject.videoSrc ? (
+                resolveProjectVideo(selectedProject) ? (
                   <div className="rounded-xl overflow-hidden bg-black aspect-video">
                     <video
-                      src={selectedProject.videoSrc}
+                      src={resolveProjectVideo(selectedProject)}
                       controls
                       autoPlay
                       playsInline
@@ -347,10 +355,10 @@ export default function ProjectsSection({ externalQuery = '' }) {
                     />
                   </div>
                 ) : (
-                  selectedProject.imageSrc && (
+                  resolveProjectImage(selectedProject) && (
                     <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-white/10">
                       <img
-                        src={selectedProject.imageSrc}
+                        src={resolveProjectImage(selectedProject)}
                         alt={selectedProject.title}
                         className="w-full object-cover max-h-72"
                       />
@@ -430,7 +438,7 @@ export default function ProjectsSection({ externalQuery = '' }) {
               </div>
               <div className="aspect-video bg-black">
                 <video
-                  src={videoModalProject.videoSrc}
+                  src={resolveProjectVideo(videoModalProject)}
                   controls
                   autoPlay
                   playsInline

@@ -10,9 +10,11 @@ import {
   Package,
   Terminal,
 } from 'lucide-react';
-import { PROFILE, TERMINAL_TABS } from '../data/portfolioData';
+import { TERMINAL_TABS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function Hero({ onOpenResume, githubStats }) {
+  const { profile: PROFILE } = usePortfolioData();
   const [roleIndex, setRoleIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('profile.go');
 
@@ -21,7 +23,7 @@ export default function Hero({ onOpenResume, githubStats }) {
       setRoleIndex((prev) => (prev + 1) % PROFILE.subRoles.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, []);
+  }, [PROFILE.subRoles.length]);
 
   const stats = PROFILE.stats.map((s) => {
     if (s.label === 'Public GitHub Repos' && githubStats?.public_repos) {
