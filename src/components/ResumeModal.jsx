@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Printer, X } from 'lucide-react';
+import { Printer, Download, Loader2, X } from 'lucide-react';
 import {
   ACHIEVEMENTS,
   EDUCATION,
@@ -9,6 +9,11 @@ import {
   SKILLS,
 } from '../data/portfolioData';
 import { usePortfolioData } from '../context/PortfolioDataContext';
+import {
+  downloadResumePdf,
+  normalizeTelHref,
+  normalizeUrl,
+} from '../utils/generateResumePdf';
 
 export function matchesTrack(item, track) {
   if (!track || track.id === 'all') return true;
@@ -93,13 +98,11 @@ export function ResumeDocument({
           <div>
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
             <span> &bull; </span>
-            <a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>
-              {profile.phone}
-            </a>
+            <a href={normalizeTelHref(profile.phone)}>{profile.phone}</a>
           </div>
           <div>
             <a
-              href={profile.socials.linkedin}
+              href={normalizeUrl(profile.socials.linkedin)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -109,7 +112,7 @@ export function ResumeDocument({
             </a>
             <span> &bull; </span>
             <a
-              href={profile.socials.github}
+              href={normalizeUrl(profile.socials.github)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -216,7 +219,7 @@ export function ResumeDocument({
                     <React.Fragment key={link.url}>
                       {idx > 0 && <span> | </span>}
                       <a
-                        href={link.url}
+                        href={normalizeUrl(link.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -298,6 +301,7 @@ export function ResumeDocument({
 // Public Resume Modal — ONE clean common resume (role-specific resumes live inside /admin)
 export default function ResumeModal({ open, onClose }) {
   const { profile, resumeOverrides, experience, projects } = usePortfolioData();
+  const [downloading, setDownloading] = React.useState(false);
   const commonTrack = FOCUS_TRACKS[0];
   const commonOverride = resumeOverrides?.all || null;
 
@@ -308,6 +312,22 @@ export default function ResumeModal({ open, onClose }) {
       document.body.classList.remove('resume-print-active');
     };
   }, [open]);
+
+  const handleDownloadPdf = async () => {
+    setDownloading(true);
+    try {
+      await downloadResumePdf({
+        profile,
+        experience,
+        projects,
+        track: commonTrack,
+        override: commonOverride,
+        filename: 'Shivpujan_Kumar_Resume.pdf',
+      });
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const handlePrint = () => {
     const previousTitle = document.title;
@@ -363,11 +383,25 @@ export default function ResumeModal({ open, onClose }) {
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     type="button"
+                    disabled={downloading}
+                    onClick={handleDownloadPdf}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm transition-colors disabled:opacity-60"
+                  >
+                    {downloading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    Download PDF
+                  </button>
+                  <button
+                    type="button"
                     onClick={handlePrint}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm transition-colors"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-colors"
+                    title="Select 'Save as PDF' to keep links clickable"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    Print / Save PDF
+                    Print
                   </button>
                   <button
                     type="button"

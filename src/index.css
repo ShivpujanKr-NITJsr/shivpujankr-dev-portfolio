@@ -320,25 +320,42 @@
     overflow: visible !important;
   }
 
+  .resume-sheet a {
+    color: #1e3a8a !important;
+    text-decoration: underline !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+
   .resume-header {
-    flex-wrap: nowrap !important;
+    display: block !important;
+  }
+
+  .resume-header::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+
+  .resume-header > div:first-child {
+    float: left !important;
+    max-width: 56% !important;
+  }
+
+  .resume-header > .resume-contact {
+    float: right !important;
+    text-align: right !important;
+    white-space: nowrap !important;
   }
 
   .resume-row-between {
+    display: flex !important;
     flex-wrap: nowrap !important;
-  }
-
-  .resume-contact {
-    text-align: right !important;
-    white-space: nowrap !important;
   }
 
   .resume-bullets-2col {
     columns: 2 !important;
     column-gap: 18px !important;
-  }
-
-  .resume-sheet a {
-    color: #1e3a8a !important;
   }
 }

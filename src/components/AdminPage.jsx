@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowUp,
   Briefcase,
+  Download,
   Eye,
   EyeOff,
   FileText,
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { FOCUS_TRACKS, PROFILE } from '../data/portfolioData';
 import { matchesTrack, ResumeDocument } from './ResumeModal';
+import { downloadResumePdf } from '../utils/generateResumePdf';
 import {
   resolveProjectImage,
   resolveProjectVideo,
@@ -1168,6 +1170,28 @@ export default function AdminPage({ onNavigateHome }) {
             .filter((p) => p.visible !== false)
             .filter((p) => matchesTrack(p, activeTrack));
 
+          const handleDownloadRolePdf = async () => {
+            setBusy(true);
+            try {
+              await downloadResumePdf({
+                profile: adminProfile,
+                experience: companies,
+                projects,
+                track: activeTrack,
+                override: liveOverride,
+                filename: `Shivpujan_Kumar_Resume_${activeTrack.fileSuffix}.pdf`,
+              });
+              showMsg(
+                'success',
+                `Downloaded clickable PDF: Shivpujan_Kumar_Resume_${activeTrack.fileSuffix}.pdf`
+              );
+            } catch (err) {
+              showMsg('error', err.message || 'Failed to generate PDF.');
+            } finally {
+              setBusy(false);
+            }
+          };
+
           const handlePrintRoleResume = () => {
             const prevTitle = document.title;
             document.title = `Shivpujan_Kumar_Resume_${activeTrack.fileSuffix}`;
@@ -1225,14 +1249,26 @@ export default function AdminPage({ onNavigateHome }) {
                       Public visitors only see the common <strong>Full Stack (All)</strong> resume. Here you can customize and download focused resumes for Golang, MERN, Java, or Blockchain — projects &amp; companies update automatically based on their selected tracks.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handlePrintRoleResume}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    Download {activeTrack.label} PDF
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleDownloadRolePdf}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm disabled:opacity-60"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download {activeTrack.label} PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handlePrintRoleResume}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-white/10 border border-slate-300 dark:border-white/15"
+                      title="Use 'Save as PDF' in print dialog to keep links clickable"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      Print
+                    </button>
+                  </div>
                 </div>
 
                 {/* Track Selector */}
