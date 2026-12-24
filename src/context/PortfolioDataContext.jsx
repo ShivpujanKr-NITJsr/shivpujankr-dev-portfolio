@@ -44,6 +44,7 @@ function mergeProfile(overrides) {
 
 const PortfolioDataContext = createContext({
   profile: PROFILE,
+  resumeOverrides: {},
   experience: EXPERIENCE,
   projects: PROJECTS,
   loading: false,
@@ -53,6 +54,7 @@ const PortfolioDataContext = createContext({
 export function PortfolioDataProvider({ children }) {
   const [state, setState] = useState({
     profile: PROFILE,
+    resumeOverrides: {},
     experience: EXPERIENCE,
     projects: PROJECTS,
   });
@@ -67,6 +69,10 @@ export function PortfolioDataProvider({ children }) {
       const data = await res.json();
       setState({
         profile: mergeProfile(data.profileOverrides),
+        resumeOverrides:
+          data.resumeOverrides && typeof data.resumeOverrides === 'object'
+            ? data.resumeOverrides
+            : {},
         experience: Array.isArray(data.experience) ? data.experience : EXPERIENCE,
         projects: Array.isArray(data.projects) ? data.projects : PROJECTS,
       });

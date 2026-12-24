@@ -138,6 +138,7 @@ export function createDefaultConfig() {
       github: PROFILE.socials.github,
       npm: PROFILE.socials.npm,
     },
+    resumeOverrides: {},
     experience: EXPERIENCE.map((e) => ({
       ...e,
       visible: e.visible !== false,
@@ -160,6 +161,21 @@ export function createDefaultConfig() {
 function normalizeTracks(raw) {
   if (!Array.isArray(raw)) return [];
   return [...new Set(raw.map((t) => String(t).trim().toLowerCase()).filter((t) => ALLOWED_TRACKS.has(t)))];
+}
+
+export function sanitizeResumeOverride(trackId, input) {
+  const id = String(trackId || '').trim().toLowerCase();
+  const validIds = new Set(['all', 'golang', 'mern', 'java', 'blockchain']);
+  if (!validIds.has(id)) {
+    throw new Error('Invalid resume track ID.');
+  }
+  return {
+    trackId: id,
+    override: {
+      headline: String(input?.headline || '').trim().slice(0, 180),
+      summary: String(input?.summary || '').trim().slice(0, 1400),
+    },
+  };
 }
 
 export function sanitizeProfileOverrides(input, existing) {
@@ -336,6 +352,10 @@ export async function getConfig() {
   const defaults = createDefaultConfig();
   return {
     profileOverrides: { ...defaults.profileOverrides, ...(parsed.profileOverrides || {}) },
+    resumeOverrides:
+      parsed.resumeOverrides && typeof parsed.resumeOverrides === 'object'
+        ? parsed.resumeOverrides
+        : {},
     experience: Array.isArray(parsed.experience) ? parsed.experience : defaults.experience,
     projects: Array.isArray(parsed.projects) ? parsed.projects : defaults.projects,
     updatedAt: parsed.updatedAt || null,
@@ -347,6 +367,10 @@ export async function saveConfig(nextConfig) {
   const existing = await getFileMeta(configPath);
   const payload = {
     profileOverrides: nextConfig.profileOverrides,
+    resumeOverrides:
+      nextConfig.resumeOverrides && typeof nextConfig.resumeOverrides === 'object'
+        ? nextConfig.resumeOverrides
+        : {},
     experience: nextConfig.experience,
     projects: nextConfig.projects,
     updatedAt: new Date().toISOString(),
@@ -523,6 +547,7 @@ function stripShas(project) {
 export function toPublicConfig(config) {
   return {
     profileOverrides: config.profileOverrides,
+    resumeOverrides: config.resumeOverrides || {},
     experience: (config.experience || []).filter((e) => e.visible !== false),
     projects: (config.projects || []).filter((p) => p.visible !== false).map(stripShas),
     updatedAt: config.updatedAt || null,
@@ -532,6 +557,7 @@ export function toPublicConfig(config) {
 export function toAdminConfig(config) {
   return {
     profileOverrides: config.profileOverrides,
+    resumeOverrides: config.resumeOverrides || {},
     experience: config.experience || [],
     projects: (config.projects || []).map(stripShas),
     storageConfigured: isStorageConfigured(),

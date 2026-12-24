@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Printer, X, Filter } from 'lucide-react';
+import { Printer, X } from 'lucide-react';
 import {
   ACHIEVEMENTS,
   EDUCATION,
@@ -10,12 +10,11 @@ import {
 } from '../data/portfolioData';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 
-function matchesTrack(item, track) {
+export function matchesTrack(item, track) {
   if (!track || track.id === 'all') return true;
   if (Array.isArray(item.tracks) && item.tracks.length > 0) {
     return item.tracks.includes(track.id);
   }
-  // Fallback keyword matching for custom admin entries with no explicit track tags
   const blob = JSON.stringify(item).toLowerCase();
   return track.keywords.some((kw) => blob.includes(kw));
 }
@@ -31,34 +30,56 @@ function scoreItemRelevance(item, track) {
   return score;
 }
 
-function ResumeDocument({ profile, experience, projects, track }) {
+export function ResumeDocument({
+  profile,
+  experience,
+  projects,
+  track,
+  override = null,
+}) {
+  const effectiveTrack = track || FOCUS_TRACKS[0];
+  const effectiveHeadline =
+    (override?.headline && override.headline.trim()) || effectiveTrack.headline;
+  const effectiveSummary =
+    (override?.summary && override.summary.trim()) ||
+    (effectiveTrack.id === 'all' ? profile.summary : effectiveTrack.summary);
+
   const filteredExperience = useMemo(() => {
-    const matched = experience.filter((exp) => matchesTrack(exp, track));
-    const list = matched.length > 0 ? matched : experience;
+    const visibleExp = (experience || []).filter((e) => e.visible !== false);
+    const matched = visibleExp.filter((exp) => matchesTrack(exp, effectiveTrack));
+    const list = matched.length > 0 ? matched : visibleExp;
     return list.map((exp) => {
-      if (track.id === 'all') return exp;
+      if (effectiveTrack.id === 'all') return exp;
       const scoredHighlights = [...(exp.highlights || [])].sort(
-        (a, b) => scoreItemRelevance(b, track) - scoreItemRelevance(a, track)
+        (a, b) =>
+          scoreItemRelevance(b, effectiveTrack) -
+          scoreItemRelevance(a, effectiveTrack)
       );
       return { ...exp, highlights: scoredHighlights };
     });
-  }, [experience, track]);
+  }, [experience, effectiveTrack]);
 
   const filteredProjects = useMemo(() => {
-    const matched = projects.filter((proj) => matchesTrack(proj, track));
-    const list = matched.length > 0 ? matched : projects;
+    const visibleProj = (projects || []).filter((p) => p.visible !== false);
+    const matched = visibleProj.filter((proj) =>
+      matchesTrack(proj, effectiveTrack)
+    );
+    const list = matched.length > 0 ? matched : visibleProj;
     const sorted =
-      track.id === 'all'
+      effectiveTrack.id === 'all'
         ? list
         : [...list].sort(
-            (a, b) => scoreItemRelevance(b, track) - scoreItemRelevance(a, track)
+            (a, b) =>
+              scoreItemRelevance(b, effectiveTrack) -
+              scoreItemRelevance(a, effectiveTrack)
           );
-    return sorted.slice(0, track.id === 'all' ? 6 : 6);
-  }, [projects, track]);
+    return sorted.slice(0, 6);
+  }, [projects, effectiveTrack]);
 
-  const orderedSkillGroups = useMemo(() => {
-    return track.skillOrder || FOCUS_TRACKS[0].skillOrder;
-  }, [track]);
+  const orderedSkillGroups = useMemo(
+    () => effectiveTrack.skillOrder || FOCUS_TRACKS[0].skillOrder,
+    [effectiveTrack]
+  );
 
   return (
     <article className="resume-sheet">
@@ -66,7 +87,7 @@ function ResumeDocument({ profile, experience, projects, track }) {
       <header className="resume-header">
         <div>
           <h1 className="resume-name">{profile.name}</h1>
-          <p className="resume-headline">{track.headline}</p>
+          <p className="resume-headline">{effectiveHeadline}</p>
         </div>
         <div className="resume-contact">
           <div>
@@ -82,7 +103,9 @@ function ResumeDocument({ profile, experience, projects, track }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {profile.socials.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              {profile.socials.linkedin
+                .replace(/^https?:\/\/(www\.)?/, '')
+                .replace(/\/$/, '')}
             </a>
             <span> &bull; </span>
             <a
@@ -90,7 +113,9 @@ function ResumeDocument({ profile, experience, projects, track }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {profile.socials.github.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              {profile.socials.github
+                .replace(/^https?:\/\/(www\.)?/, '')
+                .replace(/\/$/, '')}
             </a>
           </div>
           <div>
@@ -110,16 +135,14 @@ function ResumeDocument({ profile, experience, projects, track }) {
       {/* Summary */}
       <section className="resume-section">
         <h2 className="resume-section-title">Summary</h2>
-        <p className="resume-summary">
-          {track.id === 'all' ? profile.summary : track.summary}
-        </p>
+        <p className="resume-summary">{effectiveSummary}</p>
       </section>
 
-      {/* Technical Skills — placed higher when role-focused so recruiters see match immediately */}
-      {track.id !== 'all' && (
+      {/* Skills placed higher for role-focused resumes inside /admin */}
+      {effectiveTrack.id !== 'all' && (
         <section className="resume-section resume-block">
           <h2 className="resume-section-title">
-            Technical Skills ({track.label} Focus)
+            Technical Skills ({effectiveTrack.label} Focus)
           </h2>
           <div className="resume-skills-grid">
             {orderedSkillGroups.map((group) => {
@@ -177,7 +200,9 @@ function ResumeDocument({ profile, experience, projects, track }) {
       {/* Projects */}
       <section className="resume-section">
         <h2 className="resume-section-title">
-          {track.id === 'all' ? 'Key Projects' : `${track.label} Projects`}
+          {effectiveTrack.id === 'all'
+            ? 'Key Projects'
+            : `${effectiveTrack.label} Projects`}
         </h2>
         <div className="resume-stack-tight">
           {filteredProjects.map((proj) => (
@@ -212,8 +237,8 @@ function ResumeDocument({ profile, experience, projects, track }) {
         </div>
       </section>
 
-      {/* Technical Skills (for All/Full Stack track) */}
-      {track.id === 'all' && (
+      {/* Skills at standard bottom slot for common public resume */}
+      {effectiveTrack.id === 'all' && (
         <section className="resume-section resume-block">
           <h2 className="resume-section-title">Technical Skills</h2>
           <div className="resume-skills-grid">
@@ -270,12 +295,11 @@ function ResumeDocument({ profile, experience, projects, track }) {
   );
 }
 
+// Public Resume Modal — ONE clean common resume (role-specific resumes live inside /admin)
 export default function ResumeModal({ open, onClose }) {
-  const { profile, experience, projects } = usePortfolioData();
-  const [selectedTrackId, setSelectedTrackId] = useState('all');
-
-  const activeTrack =
-    FOCUS_TRACKS.find((t) => t.id === selectedTrackId) || FOCUS_TRACKS[0];
+  const { profile, resumeOverrides, experience, projects } = usePortfolioData();
+  const commonTrack = FOCUS_TRACKS[0];
+  const commonOverride = resumeOverrides?.all || null;
 
   useEffect(() => {
     if (!open) return;
@@ -287,7 +311,7 @@ export default function ResumeModal({ open, onClose }) {
 
   const handlePrint = () => {
     const previousTitle = document.title;
-    document.title = `Shivpujan_Kumar_Resume_${activeTrack.fileSuffix}`;
+    document.title = 'Shivpujan_Kumar_Resume';
     window.print();
     setTimeout(() => {
       document.title = previousTitle;
@@ -304,7 +328,8 @@ export default function ResumeModal({ open, onClose }) {
               profile={profile}
               experience={experience}
               projects={projects}
-              track={activeTrack}
+              track={commonTrack}
+              override={commonOverride}
             />
           </div>,
           document.body
@@ -326,70 +351,43 @@ export default function ResumeModal({ open, onClose }) {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[880px] max-h-[92dvh] flex flex-col rounded-2xl overflow-hidden bg-slate-100 border border-slate-300 dark:border-white/20 shadow-2xl"
             >
-              {/* Top Bar */}
-              <div className="bg-white border-b border-slate-200 text-slate-900 flex-shrink-0">
-                <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3">
-                  <div className="min-w-0">
-                    <span className="font-semibold text-xs sm:text-sm truncate block">
-                      Role-Focused Resume — {activeTrack.label}
-                    </span>
-                    <span className="text-[11px] text-slate-500 hidden sm:block">
-                      File name: Shivpujan_Kumar_Resume_{activeTrack.fileSuffix}.pdf
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={handlePrint}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm transition-colors"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      Download / Print PDF
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
-                      aria-label="Close resume"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Focus Track Switcher */}
-                <div className="px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 mr-1">
-                    <Filter className="w-3 h-3" /> Focus:
+              <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-white border-b border-slate-200 text-slate-900 flex-shrink-0">
+                <div className="min-w-0">
+                  <span className="font-semibold text-xs sm:text-sm truncate block">
+                    Resume — {profile.name}
                   </span>
-                  {FOCUS_TRACKS.map((track) => {
-                    const active = selectedTrackId === track.id;
-                    return (
-                      <button
-                        key={track.id}
-                        type="button"
-                        onClick={() => setSelectedTrackId(track.id)}
-                        className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all border ${
-                          active
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                            : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-violet-400'
-                        }`}
-                      >
-                        {track.label}
-                      </button>
-                    );
-                  })}
+                  <span className="text-[11px] text-slate-500 hidden sm:block">
+                    Formatted for A4 PDF (clean ATS layout)
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Print / Save PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                    aria-label="Close resume"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
               </div>
 
-              {/* A4 Sheet Preview */}
               <div className="overflow-y-auto custom-scrollbar p-3 sm:p-6 bg-slate-200/80 flex-1">
                 <div className="mx-auto max-w-[210mm] bg-white shadow-lg rounded-sm p-5 sm:p-9 border border-slate-200">
                   <ResumeDocument
                     profile={profile}
                     experience={experience}
                     projects={projects}
-                    track={activeTrack}
+                    track={commonTrack}
+                    override={commonOverride}
                   />
                 </div>
               </div>

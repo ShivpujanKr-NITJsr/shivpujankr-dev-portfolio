@@ -7,6 +7,7 @@ import {
   sanitizeCompany,
   sanitizeProfileOverrides,
   sanitizeProject,
+  sanitizeResumeOverride,
   saveConfig,
   toAdminConfig,
 } from '../_lib/githubStore.js';
@@ -72,6 +73,17 @@ export default async function handler(req, res) {
       if (entity === 'profile') {
         const nextProfile = sanitizeProfileOverrides(body.item || body, current.profileOverrides);
         const saved = await saveConfig({ ...current, profileOverrides: nextProfile });
+        return res.status(200).json(toAdminConfig(saved));
+      }
+
+      if (entity === 'resume') {
+        const item = body.item || body;
+        const { trackId, override } = sanitizeResumeOverride(item.trackId, item);
+        const nextOverrides = {
+          ...(current.resumeOverrides || {}),
+          [trackId]: override,
+        };
+        const saved = await saveConfig({ ...current, resumeOverrides: nextOverrides });
         return res.status(200).json(toAdminConfig(saved));
       }
 

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowDown,
   ArrowLeft,
@@ -6,18 +7,22 @@ import {
   Briefcase,
   Eye,
   EyeOff,
+  FileText,
   FolderGit2,
   Loader2,
   Lock,
   LogOut,
   Pencil,
   Plus,
+  Printer,
   Save,
   Trash2,
   Upload,
   User,
   X,
 } from 'lucide-react';
+import { FOCUS_TRACKS, PROFILE } from '../data/portfolioData';
+import { matchesTrack, ResumeDocument } from './ResumeModal';
 import {
   resolveProjectImage,
   resolveProjectVideo,
@@ -114,9 +119,12 @@ export default function AdminPage({ onNavigateHome }) {
   const [loginError, setLoginError] = useState('');
 
   // Admin state
-  const [tab, setTab] = useState('companies'); // companies | projects | profile
+  const [tab, setTab] = useState('companies'); // companies | projects | resumes | profile
   const [storageConfigured, setStorageConfigured] = useState(true);
   const [profileForm, setProfileForm] = useState({});
+  const [resumeOverrides, setResumeOverrides] = useState({});
+  const [selectedResumeTrack, setSelectedResumeTrack] = useState('golang');
+  const [resumeEdit, setResumeEdit] = useState({ headline: '', summary: '' });
   const [companies, setCompanies] = useState([]);
   const [projects, setProjects] = useState([]);
   const [orderDirty, setOrderDirty] = useState({ company: false, project: false });
@@ -134,11 +142,34 @@ export default function AdminPage({ onNavigateHome }) {
 
   const applyData = useCallback((data) => {
     setProfileForm(data.profileOverrides || {});
+    setResumeOverrides(
+      data.resumeOverrides && typeof data.resumeOverrides === 'object'
+        ? data.resumeOverrides
+        : {}
+    );
     setCompanies(Array.isArray(data.experience) ? data.experience : []);
     setProjects(Array.isArray(data.projects) ? data.projects : []);
     setStorageConfigured(Boolean(data.storageConfigured));
     setOrderDirty({ company: false, project: false });
   }, []);
+
+  useEffect(() => {
+    const track =
+      FOCUS_TRACKS.find((t) => t.id === selectedResumeTrack) || FOCUS_TRACKS[0];
+    const saved = resumeOverrides?.[track.id] || {};
+    setResumeEdit({
+      headline: saved.headline || '',
+      summary: saved.summary || '',
+    });
+  }, [selectedResumeTrack, resumeOverrides]);
+
+  useEffect(() => {
+    if (authenticated && tab === 'resumes') {
+      document.body.classList.add('resume-print-active');
+      return () => document.body.classList.remove('resume-print-active');
+    }
+    document.body.classList.remove('resume-print-active');
+  }, [authenticated, tab]);
 
   const loadContent = useCallback(async () => {
     const res = await fetch(`/api/admin/content?_t=${Date.now()}`, {
@@ -601,6 +632,7 @@ export default function AdminPage({ onNavigateHome }) {
           {[
             { id: 'companies', label: `Companies (${companies.length})`, icon: Briefcase },
             { id: 'projects', label: `Projects (${projects.length})`, icon: FolderGit2 },
+            { id: 'resumes', label: 'Role Resumes', icon: FileText },
             { id: 'profile', label: 'Profile & Links', icon: User },
           ].map(({ id, label, icon: Icon }) => (
             <button
@@ -1106,7 +1138,213 @@ export default function AdminPage({ onNavigateHome }) {
           </section>
         )}
 
-        {/* ===== TAB 3: PROFILE & LINKS ===== */}
+        {/* ===== TAB 3: ROLE-BASED RESUMES (Admin Only) ===== */}
+        {tab === 'resumes' && (() => {
+          const activeTrack =
+            FOCUS_TRACKS.find((t) => t.id === selectedResumeTrack) || FOCUS_TRACKS[0];
+          const adminProfile = {
+            ...PROFILE,
+            headline: profileForm.headline || PROFILE.headline,
+            availability: profileForm.availability || PROFILE.availability,
+            location: profileForm.location || PROFILE.location,
+            email: profileForm.email || PROFILE.email,
+            phone: profileForm.phone || PROFILE.phone,
+            summary: profileForm.summary || PROFILE.summary,
+            socials: {
+              ...PROFILE.socials,
+              linkedin: profileForm.linkedin || PROFILE.socials.linkedin,
+              github: profileForm.github || PROFILE.socials.github,
+              npm: profileForm.npm || PROFILE.socials.npm,
+            },
+          };
+          const liveOverride = {
+            headline: resumeEdit.headline,
+            summary: resumeEdit.summary,
+          };
+          const includedCompanies = companies
+            .filter((e) => e.visible !== false)
+            .filter((e) => matchesTrack(e, activeTrack));
+          const includedProjects = projects
+            .filter((p) => p.visible !== false)
+            .filter((p) => matchesTrack(p, activeTrack));
+
+          const handlePrintRoleResume = () => {
+            const prevTitle = document.title;
+            document.title = `Shivpujan_Kumar_Resume_${activeTrack.fileSuffix}`;
+            window.print();
+            setTimeout(() => {
+              document.title = prevTitle;
+            }, 500);
+          };
+
+          const handleSaveRoleResume = async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            showMsg('', '');
+            try {
+              await callContentApi('PUT', {
+                entity: 'resume',
+                item: {
+                  trackId: activeTrack.id,
+                  headline: resumeEdit.headline,
+                  summary: resumeEdit.summary,
+                },
+              });
+              showMsg(
+                'success',
+                `Saved ${activeTrack.label} resume headline & summary!`
+              );
+            } catch (err) {
+              showMsg('error', err.message);
+            } finally {
+              setBusy(false);
+            }
+          };
+
+          return (
+            <>
+              {typeof document !== 'undefined' &&
+                createPortal(
+                  <div id="print-resume-portal">
+                    <ResumeDocument
+                      profile={adminProfile}
+                      experience={companies}
+                      projects={projects}
+                      track={activeTrack}
+                      override={liveOverride}
+                    />
+                  </div>,
+                  document.body
+                )}
+
+              <section className="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold">Role-Based Resumes (Admin Only)</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Public visitors only see the common <strong>Full Stack (All)</strong> resume. Here you can customize and download focused resumes for Golang, MERN, Java, or Blockchain — projects &amp; companies update automatically based on their selected tracks.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handlePrintRoleResume}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-sm"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Download {activeTrack.label} PDF
+                  </button>
+                </div>
+
+                {/* Track Selector */}
+                <div className="flex flex-wrap gap-2">
+                  {FOCUS_TRACKS.map((track) => {
+                    const active = track.id === selectedResumeTrack;
+                    return (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={() => setSelectedResumeTrack(track.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          active
+                            ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
+                            : 'bg-white dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-white/15 hover:border-violet-400'
+                        }`}
+                      >
+                        {track.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Auto-included counts */}
+                <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10">
+                    <div className="font-bold text-slate-800 dark:text-slate-100 mb-1">
+                      Included Companies ({includedCompanies.length})
+                    </div>
+                    <div className="text-slate-500 dark:text-slate-400">
+                      {includedCompanies.length
+                        ? includedCompanies.map((c) => c.company).join(', ')
+                        : 'All live companies (fallback)'}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10">
+                    <div className="font-bold text-slate-800 dark:text-slate-100 mb-1">
+                      Included Projects ({includedProjects.length})
+                    </div>
+                    <div className="text-slate-500 dark:text-slate-400">
+                      {includedProjects.length
+                        ? includedProjects.map((p) => p.title).join(', ')
+                        : 'All live projects (fallback)'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional Override Form */}
+                <form
+                  onSubmit={handleSaveRoleResume}
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-black/30 border border-slate-300 dark:border-white/15 space-y-3"
+                >
+                  <div className="text-xs font-bold">
+                    Customize {activeTrack.label} Headline &amp; Summary{' '}
+                    <span className="font-normal text-slate-500">
+                      (leave blank to use smart default)
+                    </span>
+                  </div>
+                  <input
+                    value={resumeEdit.headline}
+                    onChange={(e) =>
+                      setResumeEdit((r) => ({ ...r, headline: e.target.value }))
+                    }
+                    placeholder={activeTrack.headline}
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-obsidian border border-slate-300 dark:border-white/15"
+                  />
+                  <textarea
+                    rows={3}
+                    value={resumeEdit.summary}
+                    onChange={(e) =>
+                      setResumeEdit((r) => ({ ...r, summary: e.target.value }))
+                    }
+                    placeholder={
+                      activeTrack.id === 'all'
+                        ? adminProfile.summary
+                        : activeTrack.summary
+                    }
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-obsidian border border-slate-300 dark:border-white/15"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={busy || !storageConfigured}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-50"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      {busy ? 'Saving...' : `Save ${activeTrack.label} Resume`}
+                    </button>
+                    <span className="text-[11px] font-mono text-slate-500">
+                      PDF: Shivpujan_Kumar_Resume_{activeTrack.fileSuffix}.pdf
+                    </span>
+                  </div>
+                </form>
+
+                {/* Live A4 Preview */}
+                <div className="rounded-xl bg-slate-200/80 p-3 sm:p-6 overflow-x-auto">
+                  <div className="mx-auto max-w-[210mm] bg-white shadow-lg rounded-sm p-5 sm:p-9 border border-slate-200">
+                    <ResumeDocument
+                      profile={adminProfile}
+                      experience={companies}
+                      projects={projects}
+                      track={activeTrack}
+                      override={liveOverride}
+                    />
+                  </div>
+                </div>
+              </section>
+            </>
+          );
+        })()}
+
+        {/* ===== TAB 4: PROFILE & LINKS ===== */}
         {tab === 'profile' && (
           <form onSubmit={handleSaveProfile} className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
             <h2 className="text-lg font-bold">Profile &amp; Global Social Links</h2>
