@@ -295,7 +295,7 @@ export async function downloadResumePdf({
 
   // Role-focused resumes show Skills right below Summary
   if (effectiveTrack.id !== 'all') {
-    drawSkillsBlock(`Technical Skills (${effectiveTrack.label} Focus)`);
+    drawSkillsBlock('Technical Skills');
   }
 
   // ===== EXPERIENCE =====
@@ -369,11 +369,7 @@ export async function downloadResumePdf({
   }
 
   // ===== PROJECTS =====
-  drawSectionTitle(
-    effectiveTrack.id === 'all'
-      ? 'Key Projects'
-      : `${effectiveTrack.label} Projects`
-  );
+  drawSectionTitle('Key Projects');
   for (const proj of filteredProjects) {
     ensureSpace(14);
     const links = (proj.links || []).map((l) => ({

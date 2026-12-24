@@ -144,9 +144,7 @@ export function ResumeDocument({
       {/* Skills placed higher for role-focused resumes inside /admin */}
       {effectiveTrack.id !== 'all' && (
         <section className="resume-section resume-block">
-          <h2 className="resume-section-title">
-            Technical Skills ({effectiveTrack.label} Focus)
-          </h2>
+          <h2 className="resume-section-title">Technical Skills</h2>
           <div className="resume-skills-grid">
             {orderedSkillGroups.map((group) => {
               const items = SKILLS.filter((s) => s.category === group).map(
@@ -202,11 +200,7 @@ export function ResumeDocument({
 
       {/* Projects */}
       <section className="resume-section">
-        <h2 className="resume-section-title">
-          {effectiveTrack.id === 'all'
-            ? 'Key Projects'
-            : `${effectiveTrack.label} Projects`}
-        </h2>
+        <h2 className="resume-section-title">Key Projects</h2>
         <div className="resume-stack-tight">
           {filteredProjects.map((proj) => (
             <div key={proj.id} className="resume-block">
